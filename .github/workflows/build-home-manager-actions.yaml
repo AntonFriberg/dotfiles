@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - '**.nix'
+      - 'overlays/**'
       - '.sops.yaml'
       - 'secrets/**'
       - 'flake.lock'
@@ -10,6 +11,7 @@ on:
   push:
     paths:
       - '**.nix'
+      - 'overlays/**'
       - '.sops.yaml'
       - 'secrets/**'
       - 'flake.lock'

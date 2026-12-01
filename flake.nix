@@ -33,6 +33,7 @@
   };
 
   outputs = {
+    self,
     firefox-addons,
     home-manager,
     niri,
@@ -47,17 +48,27 @@
     system = "x86_64-linux";
     pkgsConfig = {
       allowUnfree = true;
-      allowUnfreePredicate = _: true;
     };
     pkgs = import nixpkgs {
       inherit system;
       config = pkgsConfig;
+      overlays = import ./overlays;
     };
     pkgs-stable = import nixpkgs-stable {
       inherit system;
       config = pkgsConfig;
     };
   in {
+    formatter.${system} = pkgs.alejandra;
+
+    checks.${system} = {
+      formatting = pkgs.runCommand "check-alejandra-formatting" {} ''
+        ${pkgs.alejandra}/bin/alejandra --check ${self}
+        touch $out
+      '';
+      home-activation = self.homeConfigurations."antonfr".activationPackage;
+    };
+
     homeConfigurations."antonfr" = home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
       extraSpecialArgs = {
@@ -80,7 +91,6 @@
         ./modules/terminal
         ./modules/gui
         ./modules/work
-        ./overlays
       ];
     };
   };
