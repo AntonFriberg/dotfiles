@@ -37,22 +37,36 @@
       "$XDG_CACHE_HOME/.bun/bin"
       "$XDG_BIN_HOME"
     ];
-    # Make sure systemd user services are placed in a folder so that non-nixos picks them up.
+    # Make sure systemd user services from ~/.nix-profile are linked where non-NixOS systemd sees them.
     activation.linkSystemd = let
       inherit (lib) hm;
     in
-      hm.dag.entryBefore ["linkGeneration"] ''
-        # 1. Cleanup old nix-linked services
-        # Looks for links in the systemd folder that point to the Nix store and removes them
-        find $HOME/.config/systemd/user/ -type l \
-          -exec bash -c 'readlink "$0" | grep -q "/nix/store/"' {} \; \
-          -delete
+      hm.dag.entryBetween ["reloadSystemd"] ["installPackages" "linkGeneration"] ''
+        systemd_user_dir="$HOME/.config/systemd/user"
+        nix_systemd_dir="$HOME/.nix-profile/share/systemd/user"
 
-        # 2. Link current nix-profile services
-        # Finds all unit files in your current profile and links them where systemd can see them
-        if [ -d "$HOME/.nix-profile/share/systemd/user/" ]; then
-          find "$HOME/.nix-profile/share/systemd/user/" -maxdepth 1 -type f,l \
-            -exec ln -sf -t "$HOME/.config/systemd/user/" {} +
+        run mkdir -p "$systemd_user_dir"
+
+        # 1. Remove links previously created from ~/.nix-profile/share/systemd/user/
+        # without touching Home Manager-managed units or /dev/null masks.
+        for link in "$systemd_user_dir"/*; do
+          [ -L "$link" ] || continue
+          case "$(readlink "$link")" in
+            "$nix_systemd_dir"/*)
+              run rm -f "$link"
+              ;;
+          esac
+        done
+
+        # 2. Link current nix-profile user units without clobbering HM-managed units or masks.
+        if [ -d "$nix_systemd_dir" ]; then
+          for unit in "$nix_systemd_dir"/*; do
+            [ -f "$unit" ] || [ -L "$unit" ] || continue
+            target="$systemd_user_dir/$(basename "$unit")"
+            if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+              run ln -s "$unit" "$target"
+            fi
+          done
         fi
       '';
   };
