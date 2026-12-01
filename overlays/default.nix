@@ -1,5 +1,4 @@
 [
-  # (import ./work/openssh.nix)
   (final: prev: let
     copilotAppWebkitShim = final.runCommandCC "copilot-app-webkit-shim" {} ''
       mkdir -p $out/lib

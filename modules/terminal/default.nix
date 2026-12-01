@@ -8,7 +8,6 @@
     ./fish.nix
     ./git.nix
     ./kubernetes.nix
-    ./mise.nix
     ./ssh.nix
   ];
 
