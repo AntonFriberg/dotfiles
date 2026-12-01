@@ -9,15 +9,14 @@
     package = pkgs.vscode;
     profiles.default = {
       enableUpdateCheck = false;
-      enableExtensionUpdateCheck = true;
+      enableExtensionUpdateCheck = false;
       extensions = with pkgs.vscode-extensions; [
         arcticicestudio.nord-visual-studio-code
-        bbenoist.nix
         bmalehorn.vscode-fish
         charliermarsh.ruff
         pkief.material-icon-theme
         esbenp.prettier-vscode
-        kamadorueda.alejandra
+        jnoortheen.nix-ide
         mhutchie.git-graph
         ms-python.python
         ms-python.vscode-pylance
@@ -28,8 +27,12 @@
       userSettings = {
         "[dockercompose]" = {"editor.defaultFormatter" = "redhat.vscode-yaml";};
         "[json]" = {"editor.defaultFormatter" = "esbenp.prettier-vscode";};
+        "[nix]" = {"editor.defaultFormatter" = "jnoortheen.nix-ide";};
         "[python]" = {"editor.defaultFormatter" = "charliermarsh.ruff";};
         "[yaml]" = {"editor.defaultFormatter" = "redhat.vscode-yaml";};
+        "nix.enableLanguageServer" = true;
+        "nix.formatterPath" = "${pkgs.alejandra}/bin/alejandra";
+        "nix.serverPath" = "${pkgs.nixd}/bin/nixd";
         "editor.copyWithSyntaxHighlighting" = false;
         "editor.fontFamily" = "'${config.stylix.fonts.monospace.name}', 'monospace', monospace";
         "editor.minimap.enabled" = false;
