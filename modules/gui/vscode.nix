@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  # pkgs-stable,
   ...
 }: {
   programs.vscode = {

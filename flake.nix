@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -43,7 +42,6 @@
     niri,
     nix-index-database,
     nixpkgs,
-    nixpkgs-stable,
     dms,
     spicetify,
     sops-nix,
@@ -58,10 +56,6 @@
       inherit system;
       config = pkgsConfig;
       overlays = import ./overlays;
-    };
-    pkgs-stable = import nixpkgs-stable {
-      inherit system;
-      config = pkgsConfig;
     };
   in {
     formatter.${system} = pkgs.alejandra;
@@ -80,7 +74,6 @@
         inherit firefox-addons;
         inherit nixpkgs;
         inherit spicetify;
-        inherit pkgs-stable;
       };
       # Useful stuff for managing modules between hosts
       # https://nixos-and-flakes.thiscute.world/nixos-with-flakes/modularize-the-configuration
