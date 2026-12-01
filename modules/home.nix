@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  lib,
+  nixpkgs,
+  ...
+}: {
   home = let
     user = "antonfr";
   in {
@@ -54,6 +58,13 @@
   };
 
   programs.home-manager.enable = true;
+
+  # Pin flake:nixpkgs and <nixpkgs> to this flake's locked input so `comma`
+  # and `nix shell/run nixpkgs#...` evaluate offline from the local store.
+  nix = {
+    registry.nixpkgs.flake = nixpkgs;
+    nixPath = ["nixpkgs=${nixpkgs}"];
+  };
 
   # Ease usage on non-NixOS installations
   targets.genericLinux = {

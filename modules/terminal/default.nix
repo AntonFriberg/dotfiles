@@ -20,7 +20,6 @@
       choose
       claude-code
       claude-code-router
-      comma
       delta
       docker-compose
       doggo
@@ -58,6 +57,7 @@
   fonts.fontconfig.enable = true;
 
   programs.nix-index.enable = true;
+  programs.nix-index-database.comma.enable = true;
 
   programs.micro = {
     enable = true;

@@ -62,6 +62,7 @@
       inherit pkgs;
       extraSpecialArgs = {
         inherit firefox-addons;
+        inherit nixpkgs;
         inherit spicetify;
         inherit pkgs-stable;
       };
