@@ -4,10 +4,16 @@
   ...
 }: let
   fish_start_logic = ''
-    if [ -x "$HOME/.nix-profile/bin/fish" ]; then
-        export PATH="$HOME/.nix-profile/bin:$PATH" # Add to PATH
-        exec fish
-    fi
+    case $- in
+      *i*)
+        if [ -z "''${BASH_EXECUTION_STRING:-}" ] \
+          && [ "$(ps --no-header --pid="$PPID" --format=comm 2>/dev/null)" != "fish" ] \
+          && [ -x "$HOME/.nix-profile/bin/fish" ]; then
+          export PATH="$HOME/.nix-profile/bin:$PATH"
+          exec "$HOME/.nix-profile/bin/fish"
+        fi
+        ;;
+    esac
   '';
 in {
   # Add packages

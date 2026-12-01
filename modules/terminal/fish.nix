@@ -37,6 +37,14 @@
       }
     ];
     functions = {
+      # Preserve PATH for Nix binaries under sudo without breaking sudo flags (-u, -i, etc.)
+      sudo = ''
+        if test (count $argv) -gt 0; and not string match -q -- '-*' $argv[1]
+          command sudo --preserve-env=PATH env $argv
+        else
+          command sudo --preserve-env=PATH $argv
+        end
+      '';
       # Custom function for sourcing .env files
       envsource = ''
         for line in (cat $argv | grep -v '^#' | grep -v '^\s*$')
@@ -66,7 +74,7 @@
         rm $tmp_file
         ssh $remote_server "rm $remote_tmp_file"
 
-        echo "Terminfo for $term_type transferred and installed on $remote_server"
+        echo "Terminfo for $TERM transferred and installed on $remote_server"
       '';
       fast_jira_create_issue = ''
         # Creates a Jira issue quickly by selecting an epic, issue type, and components using interactive prompts.
@@ -106,25 +114,24 @@
         end
 
         # Format the selected components for the Jira issue creation command.
-        set components_formatted (printf '--component "%s" ' $selected_components)
-        echo "Selected Components: $components_formatted"
-
-        # Construct the command to create a Jira issue with the selected epic, issue type, and components.
-        set create_command "jira issue create --project $project_key --type $issue_type $components_formatted --parent $epic_key"
+        set -l component_args
+        for comp in $selected_components
+            set -a component_args --component $comp
+        end
+        echo "Selected Components: $selected_components"
 
         # Execute the command to create the Jira issue.
-        eval $create_command
+        jira issue create --project $project_key --type $issue_type $component_args --parent $epic_key
       '';
     };
     shellAliases = {
-      sudo = "sudo --preserve-env=PATH env"; # Fixes nix packages under sudo
       update = "sudo apt update";
       upgrade = "sudo apt upgrade";
       hmu = "nix flake update --flake ~/.config/home-manager";
       hms = "home-manager switch --flake ~/.config/home-manager";
       hmgc = "nix-collect-garbage --delete-older-than 30d";
       hmo = "hmgc && nix store optimise";
-      bandwhich = "sudo $(which bandwhich)";
+      bandwhich = "sudo ${pkgs.bandwhich}/bin/bandwhich";
       jci = "fast_jira_create_issue";
       ktemplate = "kubectl create --dry-run=client -o yaml";
       k = "kubectl";
@@ -133,7 +140,7 @@
     };
     shellInit = ''
       # Disable help message
-      set -U fish_greeting
+      set -g fish_greeting
       # Nix
       if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
           fenv source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
