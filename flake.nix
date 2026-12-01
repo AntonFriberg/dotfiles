@@ -30,6 +30,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    stylix = {
+      url = "github:nix-community/stylix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -43,6 +47,7 @@
     dms,
     spicetify,
     sops-nix,
+    stylix,
     ...
   }: let
     system = "x86_64-linux";
@@ -86,6 +91,7 @@
         dms.homeModules.niri
         spicetify.homeManagerModules.spicetify
         sops-nix.homeManagerModules.sops
+        stylix.homeModules.stylix
         ./modules/secrets
         ./modules/home.nix
         ./modules/terminal

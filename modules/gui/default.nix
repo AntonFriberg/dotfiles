@@ -16,6 +16,7 @@
     ./mpv.nix
     ./ghostty.nix
     ./niri.nix
+    ./stylix.nix
   ];
 
   # Add packages
