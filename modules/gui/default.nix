@@ -7,16 +7,39 @@
   ...
 }: {
   imports = [
-    ./alacritty.nix
     ./chrome.nix
     ./firefox.nix
     ./foot.nix
     ./vscode.nix
     ./mpv.nix
-    ./ghostty.nix
     ./niri.nix
     ./stylix.nix
   ];
+
+  xdg.mimeApps = let
+    browser = ["chromium-browser.desktop"];
+    pdf = ["org.gnome.Papers.desktop"];
+    media = ["mpv.desktop"];
+  in {
+    enable = true;
+    defaultApplications = {
+      "text/html" = browser;
+      "x-scheme-handler/http" = browser;
+      "x-scheme-handler/https" = browser;
+      "x-scheme-handler/about" = browser;
+      "x-scheme-handler/unknown" = browser;
+      "application/pdf" = pdf;
+      "inode/directory" = ["org.gnome.Nautilus.desktop"];
+      "video/mp4" = media;
+      "video/x-matroska" = media;
+      "video/webm" = media;
+      "audio/mpeg" = media;
+      "audio/flac" = media;
+    };
+  };
+
+  # Ensure HM can replace any pre-existing unmanaged mimeapps.list
+  xdg.configFile."mimeapps.list".force = true;
 
   # Add packages
   home.packages = lib.mkMerge [

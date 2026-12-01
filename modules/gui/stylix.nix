@@ -53,7 +53,6 @@
     };
 
     targets = {
-      alacritty.enable = true;
       bat.enable = true;
       btop.enable = true;
       firefox = {
@@ -67,7 +66,6 @@
       foot.enable = true;
       fuzzel.enable = true;
       fzf.enable = true;
-      ghostty.enable = true;
       gtk.enable = true;
       k9s.enable = true;
       mpv.enable = true;

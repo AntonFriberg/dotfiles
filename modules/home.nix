@@ -12,7 +12,7 @@
     sessionVariables = {
       # Set default applications
       SHELL = "$HOME/.nix-profile/bin/fish";
-      TERMINAL = "alacritty";
+      TERMINAL = "foot";
       VISUAL = "vim";
       EDITOR = "micro";
       BROWSER = "chromium";
