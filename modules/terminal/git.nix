@@ -50,9 +50,6 @@
         abbrevCommit = true;
         # Automatically --follow when given a single path
         follow = true;
-        # Disable decorate for reflog
-        # (because there is no dedicated `reflog` section available)
-        decorate = false;
       };
       pull = {
         # This is GREAT… when you know what you're doing and are careful
@@ -86,6 +83,16 @@
         "git@github.com:axteams-one/**"
         "https://github.com/axteams-one/**"
       ];
+  };
+
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = {
+      line-numbers = true;
+      navigate = true;
+      syntax-theme = "Nord";
+    };
   };
 
   programs.gh = {

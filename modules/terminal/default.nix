@@ -20,7 +20,6 @@
       choose
       claude-code
       claude-code-router
-      delta
       docker-compose
       doggo
       fd
