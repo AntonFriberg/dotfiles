@@ -13,14 +13,13 @@
         id = 0;
         name = "dev-edition-default";
         isDefault = true;
-        extensions.packages = with firefox-addons.packages."${pkgs.system}"; [
+        extensions.packages = with firefox-addons.packages."${pkgs.stdenv.hostPlatform.system}"; [
           ublock-origin
           bitwarden
           istilldontcareaboutcookies
         ];
         settings = {
           # General
-          "browser.search.defaultengine" = "google";
           "browser.startup.page" = 3; # Resume previous session on startup
           "browser.aboutConfig.showWarning" = false; # I sometimes know what I'm doing
           "browser.translations.neverTranslateLanguages" = "sv"; # No need to translate swedish
@@ -46,7 +45,7 @@
         search = {
           force = true;
           default = "google";
-          order = ["google" "youtube" "GitHub" "HackerNews" "Kagi" "Nix Packages" "Home Manager" "NixOS Options"];
+          order = ["google" "youtube" "GitHub" "HackerNews" "Nix Packages" "Home Manager" "NixOS Options"];
           engines = {
             "bing".metaData.hidden = true;
             "amazondotcom-us".metaData.hidden = true;

@@ -14,7 +14,7 @@
     extensions = [
       {id = "nngceckbapebfimnlniiiahkandclblb";} # Bitwarden
       {id = "ddkjiahejlhfcafbddmgiahcphecmpfh";} # ublock
-      {id = "fihnjjcciajhdojfnbdddfaoknhalnja";} # I don't care about cookies
+      {id = "edibdbjcniadpccecjdfdjjppcpchdlm";} # I still don't care about cookies
     ];
   };
 }
