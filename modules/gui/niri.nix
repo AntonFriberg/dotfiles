@@ -73,10 +73,10 @@
         {argv = ["/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1"];}
         # Set background
         {argv = ["${pkgs.swaybg}/bin/swaybg" "-m" "fill" "--image" "${config.home.homeDirectory}/Pictures/wallpaper.jpg"];}
-        # Needs `sudo apt install swaylock swayidle`
+        # Needs `sudo apt install swaylock` for PAM authentication on Ubuntu
         {
           argv = [
-            "swayidle" # Handles locking of screen if idle
+            "${pkgs.swayidle}/bin/swayidle" # Handles locking of screen if idle
             "-w"
             "timeout"
             "601" # One second after screen lock power off monitors
