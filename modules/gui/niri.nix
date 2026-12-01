@@ -341,6 +341,7 @@
         terminal = "${pkgs.foot}/bin/foot";
         layer = "overlay";
         width = 30;
+        font = lib.mkForce "${config.stylix.fonts.sansSerif.name}:weight=bold:size=${toString config.stylix.fonts.sizes.popups}";
         inner-pad = 10;
         lines = 15;
         horizontal-pad = 20;
