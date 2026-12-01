@@ -24,6 +24,7 @@
       doggo
       fd
       git-crypt
+      gitk
       glances
       go-migrate
       httpie
@@ -42,6 +43,9 @@
       yt-dlp
     ])
   ];
+
+  # Default gitk to the Nord theme
+  home.sessionVariables.GITK_THEME = "nord";
 
   # Allow fontconfig to discover fonts and configurations installed through home.packages
   fonts.fontconfig.enable = true;

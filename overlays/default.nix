@@ -8,6 +8,29 @@
         ${./copilot-app-webkit-shim.c} -ldl
     '';
   in {
+    gitk = final.buildGoModule {
+      pname = "gitk";
+      version = "0-unstable-2026-12-01";
+
+      src = final.fetchFromGitHub {
+        owner = "AntonFriberg";
+        repo = "gitk";
+        rev = "c80133df3eda2dd0fd139565a6dde70b4db246e2";
+        hash = "sha256-h4r+vUpKdsoOZ4xkIV8KVKrnDayTXB6YcfYZ71WPb6A=";
+      };
+
+      vendorHash = "sha256-ii4Q+C00pRaijJyFXAzQ0Aq/5tSSUYgGlFLUn9mTUl8=";
+
+      meta = with final.lib; {
+        description = "Modern gitk UI on terminal";
+        homepage = "https://github.com/AntonFriberg/gitk";
+        license = licenses.mit;
+        mainProgram = "gitk";
+        # Prefer over gitFull's Tcl/Tk gitk when both are in home.packages.
+        priority = 4;
+      };
+    };
+
     github-copilot-app = prev.github-copilot-app.overrideAttrs (old: rec {
       # Remove once nixpkgs ships >= 1.5.0.
       version = "1.5.0";
