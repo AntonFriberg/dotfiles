@@ -3,7 +3,21 @@
   lib,
   config,
   ...
-}: {
+}: let
+  # Unsplash glacier wallpaper (Unsplash License) + darkened variant for swaylock
+  wallpaper = pkgs.fetchurl {
+    name = "wallpaper-glacier.jpeg";
+    url = "https://unsplash.com/photos/id_Rjz1bsoI/download?force=true";
+    hash = "sha256-+OEs33OFwrJ7EsFtu5ej1mND7hkmU1euQoaYTgkUOvE=";
+  };
+
+  wallpaperDark =
+    pkgs.runCommand "wallpaper-glacier-dark.jpeg" {
+      nativeBuildInputs = [pkgs.imagemagick];
+    } ''
+      magick ${wallpaper} -modulate 65,95,100 -quality 92 jpeg:$out
+    '';
+in {
   home.packages = lib.mkMerge [
     (with pkgs; [
       playerctl
@@ -72,7 +86,7 @@
         # Needs `sudo apt install --no-install-recommends polkit-kde-agent-1`
         {argv = ["/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1"];}
         # Set background
-        {argv = ["${pkgs.swaybg}/bin/swaybg" "-m" "fill" "--image" "${config.home.homeDirectory}/Pictures/wallpaper.jpg"];}
+        {argv = ["${pkgs.swaybg}/bin/swaybg" "-m" "fill" "--image" "${wallpaper}"];}
         # Needs `sudo apt install swaylock` for PAM authentication on Ubuntu
         {
           argv = [
@@ -382,7 +396,7 @@
     settings = {
       ignore-empty-password = true;
       show-failed-attempts = true;
-      image = "${config.home.homeDirectory}/Pictures/wallpaper_dark.jpg";
+      image = "${wallpaperDark}";
       show-keyboard-layout = true;
       indicator-caps-lock = true;
       font-size = 40;
