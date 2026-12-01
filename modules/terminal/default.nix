@@ -23,7 +23,6 @@
       docker-compose
       doggo
       fd
-      fzf
       git-crypt
       glances
       go-migrate
@@ -74,6 +73,12 @@
     sha256 = "m1qOvnfOCE8itE/LkDWeZ7yyIUXcAlAvw8FPWZeGfvw="; # nix flake prefetch github:KiranWells/micro-nord-tc-colors/132e847cb02ee20bfae566212d0358f0f98313cb
   }}/colorschemes/nord-16.micro";
 
+  programs.fzf = {
+    enable = true;
+    # Keybindings are provided by fishPlugins.fzf-fish; keep FZF_DEFAULT_OPTS for Stylix colors.
+    enableFishIntegration = false;
+  };
+
   programs.bat = {
     enable = true;
     # Waiting for fix https://github.com/NixOS/nixpkgs/issues/454391
@@ -84,7 +89,6 @@
     #   batwatch
     # ];
     config = {
-      theme = "Nord";
       italic-text = "never";
       # Show line numbers, Git modifications and file header (but no grid)
       style = "numbers,changes,header,grid";

@@ -31,7 +31,7 @@
         "[python]" = {"editor.defaultFormatter" = "charliermarsh.ruff";};
         "[yaml]" = {"editor.defaultFormatter" = "redhat.vscode-yaml";};
         "editor.copyWithSyntaxHighlighting" = false;
-        "editor.fontFamily" = "'Cousine Nerd Font', 'Hack Nerd Font', 'monospace', monospace, 'Droid Sans Fallback'";
+        "editor.fontFamily" = "'${config.stylix.fonts.monospace.name}', 'monospace', monospace";
         "editor.minimap.enabled" = false;
         "editor.renderWhitespace" = "boundary";
         "editor.rulers" = [80 120];
@@ -44,7 +44,7 @@
         "python.terminal.shellIntegration.enabled" = false;
         "terminal.integrated.defaultProfile.linux" = "fish-nix";
         "terminal.integrated.enableKittyKeyboardProtocol" = false;
-        "terminal.integrated.fontFamily" = "Cousine Nerd Font Mono";
+        "terminal.integrated.fontFamily" = config.stylix.fonts.monospace.name;
         "terminal.integrated.initialHint" = false;
         "terminal.integrated.profiles.linux" = {
           "fish-nix" = {

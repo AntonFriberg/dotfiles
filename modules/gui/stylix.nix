@@ -7,7 +7,6 @@
     enable = true;
     # Both home-manager and stylix track master; silence minor release-tag lag.
     enableReleaseChecks = false;
-    autoEnable = false;
     polarity = "dark";
     base16Scheme = "${pkgs.base16-schemes}/share/themes/nord.yaml";
 
@@ -50,14 +49,19 @@
     };
 
     targets = {
-      font-packages.enable = true;
-      fontconfig.enable = true;
-      fuzzel.enable = true;
-      gtk.enable = true;
-      swaylock.enable = true;
-      x11.enable = true;
+      # Preserve interactive ~/.config/dms/settings.json (already configured with Nord)
+      dank-material-shell.enable = false;
+      # Avoid GNOME Shell extension/autostart clutter under Niri; dconf is set explicitly below
+      gnome.enable = false;
+      # Keep official Nord VS Code extension theme
+      vscode.enable = false;
+      # Keep spicetify's dedicated text/Nord theme
+      spicetify.enable = false;
+      # Stylix only sets `simple` for micro; preserve nord-16 truecolor theme
+      micro.enable = false;
+      # Avoid setting global QT_PLUGIN_PATH on Ubuntu, which breaks host Qt apps like polkit-kde-agent
+      qt.enable = false;
       firefox = {
-        enable = true;
         profileNames = ["dev-edition-default"];
         firefoxGnomeTheme.enable = true;
       };
