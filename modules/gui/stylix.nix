@@ -33,8 +33,8 @@
         name = "Noto Serif";
       };
       sansSerif = {
-        package = pkgs.inter;
-        name = "Inter";
+        package = pkgs.ibm-plex;
+        name = "IBM Plex Sans";
       };
       monospace = {
         package = pkgs.nerd-fonts.hack;
