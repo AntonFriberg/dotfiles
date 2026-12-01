@@ -26,6 +26,8 @@
         # patchelf 0.15 corrupts the ~560 MB main executable's relocations
         # (ld.so: elf_machine_rela_relative assertion); newer patchelf works.
         nativeBuildInputs = [final.patchelfUnstable] ++ (old.nativeBuildInputs or []);
+        # libgithub_app_linux_pulse_plugin.so links against libpulse and libpulse-simple.
+        buildInputs = (old.buildInputs or []) ++ [final.libpulseaudio];
         # Nix alsa-lib honors the host's `pcm.!default { type pipewire }` but
         # cannot find the host plugin, so cpal opens the raw hw device and
         # blocks PipeWire ("Device or resource busy"). Use Nix's plugin.
