@@ -52,7 +52,9 @@
     targets = {
       font-packages.enable = true;
       fontconfig.enable = true;
+      fuzzel.enable = true;
       gtk.enable = true;
+      swaylock.enable = true;
       x11.enable = true;
       firefox = {
         enable = true;

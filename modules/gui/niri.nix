@@ -34,11 +34,20 @@
     enable = true;
     package = pkgs.niri;
     settings = {
+      cursor = {
+        theme = config.stylix.cursor.name;
+        size = config.stylix.cursor.size;
+      };
+
       environment = {
         # Critical for Electron apps like VSCode
         NIXOS_OZONE_WL = "1";
         # Some apps need this
         MOZ_ENABLE_WAYLAND = "1";
+        # Use GTK3 platform plugin for Qt apps without overriding global QT_PLUGIN_PATH
+        QT_QPA_PLATFORMTHEME = "gtk3";
+        XCURSOR_THEME = config.stylix.cursor.name;
+        XCURSOR_SIZE = toString config.stylix.cursor.size;
         # Disable DMS polkit
         DMS_DISABLE_POLKIT = "1";
         # Disable DMS dynamic theming
@@ -332,20 +341,10 @@
         terminal = "${pkgs.foot}/bin/foot";
         layer = "overlay";
         width = 30;
-        font = "Hack Nerd Font:weight=bold:size=10";
         inner-pad = 10;
         lines = 15;
         horizontal-pad = 20;
         vertical-pad = 20;
-      };
-      colors = {
-        # Nord color palette
-        background = "2e3440ff"; # Dark blue-grey background
-        text = "d8dee9ff"; # Light blue-grey text
-        match = "88c0d0ff"; # Light blue for matched text
-        selection = "4c566aff"; # Lighter blue-grey for selected item
-        selection-text = "eceff4ff"; # Almost white for text in selected item
-        border = "5e81acff"; # Medium blue for border
       };
       border = {
         width = 2;
@@ -374,37 +373,22 @@
     ];
   };
 
-  # Swaylock configuration (1.7.2)
-  # Note: Lock screens are really tricky to install outside OS native, swaylock usually exists
-  xdg.configFile."swaylock/config".text = ''
-    ignore-empty-password
-    show-failed-attempts
-    image=${config.home.homeDirectory}/Pictures/wallpaper_dark.jpg
-    show-keyboard-layout
-    indicator-caps-lock
-    bs-hl-color=b48eadff
-    caps-lock-bs-hl-color=d08770ff
-    caps-lock-key-hl-color=ebcb8bff
-    font-size=40
-    indicator-radius=100
-    indicator-thickness=10
-    inside-color=2e3440ff
-    inside-clear-color=81a1c1ff
-    inside-ver-color=5e81acff
-    inside-wrong-color=bf616aff
-    key-hl-color=a3be8cff
-    layout-bg-color=2e3440ff
-    line-uses-ring
-    ring-color=3b4252ff
-    ring-clear-color=88c0d0ff
-    ring-ver-color=81a1c1ff
-    ring-wrong-color=d08770ff
-    separator-color=3b4252ff
-    text-color=eceff4ff
-    text-clear-color=3b4252ff
-    text-ver-color=3b4252ff
-    text-wrong-color=3b4252ff
-  '';
+  # Swaylock configuration (colors managed by Stylix).
+  # Keep package = null so Ubuntu's PAM-enabled /usr/bin/swaylock is used.
+  programs.swaylock = {
+    enable = true;
+    package = null;
+    settings = {
+      ignore-empty-password = true;
+      show-failed-attempts = true;
+      image = "${config.home.homeDirectory}/Pictures/wallpaper_dark.jpg";
+      show-keyboard-layout = true;
+      indicator-caps-lock = true;
+      font-size = 40;
+      indicator-radius = 100;
+      indicator-thickness = 10;
+    };
+  };
 
   # Fix keyring issues on ubuntu by stubbing the service
   systemd.user.services.gnome-keyring = {
