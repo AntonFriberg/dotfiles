@@ -212,6 +212,22 @@ in terminal scrollback.
   kernel.apparmor_restrict_unprivileged_userns=0
   ```
 
+- **Ubuntu GTK apps (e.g. `evince`, LibreOffice) fail with `Permission denied` reading GTK themes or icons?**
+
+  Ubuntu ships strict AppArmor profiles for some distro-packaged GTK apps
+  (such as `/usr/bin/evince` via `/etc/apparmor.d/usr.bin.evince`). Because Home
+  Manager and Stylix symlink `~/.config/gtk-{3,4}.0/*`, themes, and icons into
+  `/nix/store`, AppArmor blocks those confined host apps from reading them.
+
+  Allow AppArmor-confined GNOME/GTK apps to read Nix store themes and profile
+  assets with a drop-in under `/etc/apparmor.d/abstractions/gnome.d/`:
+
+  ```sh
+  sudo mkdir -p /etc/apparmor.d/abstractions/gnome.d
+  printf '/nix/store/** r,\nowner @{HOME}/.nix-profile/** r,\n' | sudo tee /etc/apparmor.d/abstractions/gnome.d/nix-themes
+  sudo systemctl reload apparmor
+  ```
+
 - **Different cursor or blurry rendering in Electron apps?**
 
   This is due to apps running in XWayland instead of native Wayland rendering.

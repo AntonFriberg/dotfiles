@@ -24,6 +24,7 @@
       # antigravity # Currently not working, I am not using it that much
       github-copilot-app
       grim
+      papers
       slurp
       # spotify
       swaybg
