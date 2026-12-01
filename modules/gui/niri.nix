@@ -6,6 +6,7 @@
 }: {
   home.packages = lib.mkMerge [
     (with pkgs; [
+      playerctl
       xwayland-satellite
     ])
   ];
@@ -58,7 +59,7 @@
       };
 
       spawn-at-startup = [
-        {argv = ["dbus-update-activation-environment --systemd --all"];}
+        {argv = ["dbus-update-activation-environment" "--systemd" "--all"];}
         # Needs `sudo apt install --no-install-recommends polkit-kde-agent-1`
         {argv = ["/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1"];}
         # Set background
@@ -217,19 +218,19 @@
         # This will work with any MPRIS-enabled media player.
         "XF86AudioPlay" = {
           allow-when-locked = true;
-          action.spawn = "playerctl play-pause";
+          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "play-pause"];
         };
         "XF86AudioStop" = {
           allow-when-locked = true;
-          action.spawn = "playerctl stop";
+          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "stop"];
         };
         "XF86AudioPrev" = {
           allow-when-locked = true;
-          action.spawn = "playerctl previous";
+          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "previous"];
         };
         "XF86AudioNext" = {
           allow-when-locked = true;
-          action.spawn = "playerctl next";
+          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "next"];
         };
 
         # Example brightness key mappings for brightnessctl.
@@ -378,7 +379,7 @@
   xdg.configFile."swaylock/config".text = ''
     ignore-empty-password
     show-failed-attempts
-    image=/home/antonfr/Pictures/wallpaper_dark.jpg
+    image=${config.home.homeDirectory}/Pictures/wallpaper_dark.jpg
     show-keyboard-layout
     indicator-caps-lock
     bs-hl-color=b48eadff
