@@ -37,7 +37,7 @@ when module wiring, packages, or activation behavior changes.
 - `terminal/` — Shell (fish), git, SSH, Kubernetes tools, CLI packages
 - `gui/` — Window manager (niri), terminals, browsers, VS Code, media
 - `secrets/` — Secret management via sops-nix and age, decrypting to RAM outside `/nix/store`
-- `work/` — Work-specific packages and conditional git config (overrides git email based on SSH URL patterns, uses system git/ssh for GSSAPI)
+- `work/` — Work-specific packages and conditional git config (overrides git email based on SSH URL patterns, uses system `/usr/bin/ssh` for GSSAPI)
 
 **Overlays** (`overlays/default.nix`): Infrastructure exists but currently minimal.
 
