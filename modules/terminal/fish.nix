@@ -7,10 +7,6 @@
         src = pkgs.fishPlugins.tide.src;
       }
       {
-        name = "foreign-env";
-        src = pkgs.fishPlugins.foreign-env.src;
-      }
-      {
         name = "sponge";
         src = pkgs.fishPlugins.sponge.src;
       }
@@ -47,10 +43,13 @@
       '';
       # Custom function for sourcing .env files
       envsource = ''
-        for line in (cat $argv | grep -v '^#' | grep -v '^\s*$')
-          set item (string split -m 1 '=' $line)
-          set -gx $item[1] (string trim --chars=\'\" $item[2])
-          echo "Exported key $item[1]"
+        for file in $argv
+          while read -l line
+            string match -rq '^\s*(#|$)' -- $line; and continue
+            set -l item (string split -m 1 '=' -- $line)
+            set -gx $item[1] (string trim --chars=\'\" -- $item[2])
+            echo "Exported key $item[1]"
+          end < $file
         end
       '';
       ssht = ''
@@ -141,21 +140,36 @@
     shellInit = ''
       # Disable help message
       set -g fish_greeting
-      # Nix
-      if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-          fenv source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+
+      # Source native Nix Fish profile once (avoids spawning bash via fenv)
+      if not set -q __ETC_PROFILE_NIX_SOURCED; and test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+          source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
       end
 
-      # Load decrypted sops secrets if available
+      # Load decrypted sops secrets in pure Fish once per session
       set -l secrets_env "$HOME/.config/sops-nix/secrets/rendered/secrets.env"
-      if test -f $secrets_env
-          for line in (cat $secrets_env | grep -v '^#' | grep -v '^\s*$')
-              set -l item (string split -m 1 '=' $line)
-              set -gx $item[1] (string trim --chars=\'\" $item[2])
-          end
+      if not set -q __sops_secrets_loaded; and test -f $secrets_env
+          while read -l line
+              string match -rq '^\s*(#|$)' -- $line; and continue
+              set -l item (string split -m 1 '=' -- $line)
+              set -gx $item[1] (string trim --chars=\'\" -- $item[2])
+          end < $secrets_env
+          set -gx __sops_secrets_loaded 1
       end
-      # home-manager
-      # fenv 'export NIX_PATH=$HOME/.nix-defexpr/channels:/nix/var/nix/profiles/per-user/root/channels''${NIX_PATH:+:$NIX_PATH}'
+    '';
+    interactiveShellInit = ''
+      # Declaratively bootstrap Tide prompt on fresh machines without manual setup
+      if not set -q tide_left_prompt_items; and functions -q tide
+          tide configure --auto \
+              --style=Lean \
+              --prompt_colors='16 colors' \
+              --show_time='24-hour format' \
+              --lean_prompt_height='Two lines' \
+              --prompt_connection=Disconnected \
+              --prompt_spacing=Compact \
+              --icons='Many icons' \
+              --transient=No
+      end
     '';
   };
 }
