@@ -55,6 +55,7 @@
     targets = {
       alacritty.enable = true;
       bat.enable = true;
+      btop.enable = true;
       firefox = {
         enable = true;
         profileNames = ["dev-edition-default"];

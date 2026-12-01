@@ -71,15 +71,43 @@
     enableFishIntegration = false;
   };
 
+  programs.direnv = {
+    enable = true;
+    enableFishIntegration = true;
+    enableGitIntegration = true;
+    nix-direnv.enable = true;
+  };
+
+  programs.zoxide = {
+    enable = true;
+    enableFishIntegration = true;
+  };
+
+  programs.eza = {
+    enable = true;
+    enableFishIntegration = true;
+    git = true;
+    icons = "auto";
+    extraOptions = [
+      "--group-directories-first"
+      "--header"
+    ];
+  };
+
+  programs.btop = {
+    enable = true;
+    settings = {
+      vim_keys = true;
+    };
+  };
+
   programs.bat = {
     enable = true;
-    # Waiting for fix https://github.com/NixOS/nixpkgs/issues/454391
-    # extraPackages = with pkgs.bat-extras; [
-    #   #batdiff
-    #   batman
-    #   batgrep
-    #   batwatch
-    # ];
+    extraPackages = with pkgs.bat-extras; [
+      batman
+      batgrep
+      batwatch
+    ];
     config = {
       italic-text = "never";
       # Show line numbers, Git modifications and file header (but no grid)
