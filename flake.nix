@@ -61,6 +61,34 @@
       config = pkgsConfig;
       overlays = import ./overlays;
     };
+    mkHome = {
+      username ? "antonfr",
+      extraModules ? [],
+    }:
+      home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        extraSpecialArgs = {
+          inherit firefox-addons;
+          inherit nixpkgs;
+          inherit spicetify;
+          inherit username;
+        };
+        modules =
+          [
+            nix-index-database.homeModules.nix-index
+            niri.homeModules.niri
+            dms.homeModules.dank-material-shell
+            dms.homeModules.niri
+            spicetify.homeManagerModules.spicetify
+            sops-nix.homeManagerModules.sops
+            stylix.homeModules.stylix
+            ./modules/secrets
+            ./modules/home.nix
+            ./modules/terminal
+            ./modules/gui
+          ]
+          ++ extraModules;
+      };
   in {
     formatter.${system} = pkgs.alejandra;
 
@@ -69,32 +97,19 @@
         ${pkgs.alejandra}/bin/alejandra --check ${self}
         touch $out
       '';
-      home-activation = self.homeConfigurations."antonfr".activationPackage;
+      home-activation-work = self.homeConfigurations."antonfr".activationPackage;
+      home-activation-personal = self.homeConfigurations."personal".activationPackage;
     };
 
-    homeConfigurations."antonfr" = home-manager.lib.homeManagerConfiguration {
-      inherit pkgs;
-      extraSpecialArgs = {
-        inherit firefox-addons;
-        inherit nixpkgs;
-        inherit spicetify;
+    homeConfigurations = {
+      # Default profile (work laptop)
+      "antonfr" = mkHome {
+        extraModules = [./hosts/work.nix];
       };
-      # Useful stuff for managing modules between hosts
-      # https://nixos-and-flakes.thiscute.world/nixos-with-flakes/modularize-the-configuration
-      modules = [
-        nix-index-database.homeModules.nix-index
-        niri.homeModules.niri
-        dms.homeModules.dank-material-shell
-        dms.homeModules.niri
-        spicetify.homeManagerModules.spicetify
-        sops-nix.homeManagerModules.sops
-        stylix.homeModules.stylix
-        ./modules/secrets
-        ./modules/home.nix
-        ./modules/terminal
-        ./modules/gui
-        ./modules/work
-      ];
+      # Personal machine profile (no Axis/work-specific config)
+      "personal" = mkHome {
+        extraModules = [./hosts/personal.nix];
+      };
     };
   };
 }

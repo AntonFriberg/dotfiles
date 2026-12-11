@@ -77,10 +77,6 @@ in {
         };
       };
 
-      outputs = {
-        "eDP-1".scale = 1.5;
-      };
-
       spawn-at-startup = [
         {argv = ["dbus-update-activation-environment" "--systemd" "--all"];}
         # Needs `sudo apt install --no-install-recommends polkit-kde-agent-1`

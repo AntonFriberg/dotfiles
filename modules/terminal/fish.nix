@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: {
   programs.fish = {
     enable = true;
     plugins = [
@@ -80,7 +84,7 @@
       update = "sudo apt update";
       upgrade = "sudo apt upgrade";
       hmu = "nix flake update --flake ~/.config/home-manager";
-      hms = "home-manager switch --flake ~/.config/home-manager";
+      hms = lib.mkDefault "home-manager switch --flake ~/.config/home-manager";
       hmgc = "nix-collect-garbage --delete-older-than 30d";
       hmo = "hmgc && nix store optimise";
       bandwhich = "sudo ${pkgs.bandwhich}/bin/bandwhich";

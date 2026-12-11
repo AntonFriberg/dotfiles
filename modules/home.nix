@@ -1,13 +1,12 @@
 {
   lib,
   nixpkgs,
+  username ? "antonfr",
   ...
 }: {
-  home = let
-    user = "antonfr";
-  in {
-    username = user;
-    homeDirectory = "/home/${user}";
+  home = {
+    inherit username;
+    homeDirectory = "/home/${username}";
     stateVersion = "26.05";
     sessionVariables = {
       # Set default applications
