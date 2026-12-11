@@ -37,5 +37,8 @@ jobs:
       - name: Check flake
         run: nix flake check
 
-      - name: Build Home Manager
+      - name: Build Home Manager (work)
         run: nix shell nixpkgs#home-manager -c home-manager build --flake .#antonfr
+
+      - name: Build Home Manager (personal)
+        run: nix shell nixpkgs#home-manager -c home-manager build --flake .#personal

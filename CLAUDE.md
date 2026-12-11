@@ -14,14 +14,17 @@ alejandra <changed-file.nix>
 
 # Fast, non-mutating evaluation after Nix changes
 nix eval .#homeConfigurations.antonfr.activationPackage.drvPath
+nix eval .#homeConfigurations.personal.activationPackage.drvPath
 
 # Full non-mutating build before applying configuration
 nix shell nixpkgs#home-manager -c home-manager build --flake .#antonfr
+nix shell nixpkgs#home-manager -c home-manager build --flake .#personal
 
 # Apply only after a successful build and explicit approval
-home-manager switch --flake .#antonfr  # or alias: hms
+home-manager switch --flake .#antonfr   # work default (alias: hms)
+home-manager switch --flake .#personal  # personal profile
 
-# Validate all flake outputs, especially after flake.nix or flake.lock changes
+# Validate formatting and both host profiles, especially after flake.nix or flake.lock changes
 nix flake check
 ```
 
@@ -30,16 +33,20 @@ when module wiring, packages, or activation behavior changes.
 
 ## Architecture
 
-**Flake structure** (`flake.nix`): Single `homeConfigurations."antonfr"` output for x86_64-linux. Inputs include nixpkgs (unstable), home-manager, niri, nix-index-database, firefox-addons, dank-material-shell, and spicetify-nix.
+**Flake structure** (`flake.nix`): Exports `homeConfigurations."antonfr"` (work default) and `homeConfigurations."personal"` for `x86_64-linux` via a shared `mkHome` helper, plus `formatter` (`alejandra`) and `checks` (`formatting`, `home-activation-work`, `home-activation-personal`). Inputs include nixpkgs (unstable), home-manager, niri, nix-index-database, firefox-addons, dank-material-shell, spicetify-nix, sops-nix, and stylix.
+
+**Host profiles** (`hosts/`):
+- `work.nix` — Work laptop profile (`antonfr`): imports `modules/work` and sets HiDPI `eDP-1` scaling
+- `personal.nix` — Personal machine profile (`personal`): shared modules only, with `hms` targeting `#personal`
 
 **Module organization** (`modules/`):
-- `home.nix` — User identity, session variables (EDITOR, BROWSER, XDG), systemd service linking
+- `home.nix` — User identity, session variables (EDITOR, BROWSER, XDG), Nix registry/GC, systemd service linking
 - `terminal/` — Shell (fish), git, SSH, Kubernetes tools, CLI packages
-- `gui/` — Window manager (niri), terminals, browsers, VS Code, media
-- `secrets/` — Secret management via sops-nix and age, decrypting to RAM outside `/nix/store`
-- `work/` — Work-specific packages and conditional git config (overrides git email based on SSH URL patterns, uses system `/usr/bin/ssh` for GSSAPI)
+- `gui/` — Window manager (niri), Stylix Nord theming, Foot, browsers, VS Code, media
+- `secrets/` — Base secret management via sops-nix and age, decrypting to RAM outside `/nix/store`
+- `work/` — Work-specific packages, conditional Axis git email overrides, `/usr/bin/ssh` GSSAPI delegation, Jira helper, Firefox Goalie search engine, and work SOPS secrets (`secrets.env`)
 
-**Overlays** (`overlays/default.nix`): Infrastructure exists but currently minimal.
+**Overlays** (`overlays/default.nix`): Applied directly when constructing `pkgs` (currently wraps `github-copilot-app` with ALSA/PipeWire and WebKitGTK fixes).
 
 ## Conventions
 

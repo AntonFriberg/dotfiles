@@ -71,10 +71,14 @@ Install Nix package manager using the [Determinate Nix Installer]
 curl -L https://install.determinate.systems/nix | sh -s -- install
 ```
 
-Install Home-Manager and swith to this repos configuration.
+Install Home-Manager and switch to this repo's configuration:
 
 ```sh
-$ nix run "nixpkgs#home-manager" -- switch --flake github:antonfriberg/dotfiles
+# Default (work laptop profile: antonfr)
+nix run "nixpkgs#home-manager" -- switch --flake github:antonfriberg/dotfiles
+
+# Personal machine profile (excludes Axis/work-specific config)
+nix run "nixpkgs#home-manager" -- switch --flake github:antonfriberg/dotfiles#personal
 ```
 
 That is it. If the system and user is matching any available setup it will
@@ -109,7 +113,7 @@ Secrets are managed using [sops-nix] and [age]. Encrypted secrets are stored in 
    sops secrets/secrets.yaml
    ```
    This decrypts the file in your `$EDITOR` and re-encrypts upon saving.
-2. If adding a new secret key, declare it in `modules/secrets/default.nix`:
+2. If adding a new secret key, declare it in `modules/secrets/default.nix` (shared) or `modules/work/default.nix` (work-only):
    ```nix
    sops.secrets.my_secret_name = {};
    ```
