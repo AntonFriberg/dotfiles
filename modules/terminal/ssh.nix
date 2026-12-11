@@ -5,7 +5,7 @@
     settings = {
       "*" = {
         addKeysToAgent = "yes";
-        compression = true;
+        compression = false;
         controlMaster = "auto";
         controlPath = "~/.ssh/master-%r@%n:%p";
         controlPersist = "10m";
