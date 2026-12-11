@@ -52,12 +52,6 @@
             "wikipedia".metaData.hidden = true;
             "ddg".metaData.hidden = true;
 
-            "Goalie" = {
-              icon = "https://go.se.axis.com/favicon.ico";
-              updateInterval = 24 * 60 * 60 * 1000;
-              urls = [{template = "https://go.se.axis.com/{searchTerms}";}];
-              definedAliases = ["@go"];
-            };
             "youtube" = {
               icon = "https://youtube.com/favicon.ico";
               updateInterval = 24 * 60 * 60 * 1000;

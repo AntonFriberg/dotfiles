@@ -28,7 +28,6 @@
       go-migrate
       httpie
       ipcalc
-      jira-cli-go
       jq
       mmv
       ncdu
