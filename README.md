@@ -1,13 +1,14 @@
 # AntonFriberg's Dotfiles
 
-My personal dotfiles manging packages, scripts and configuration on [Ubuntu],
+My personal dotfiles managing packages, scripts and configuration on [Ubuntu],
 [Debian] and [Arch Linux]. Managed by [Home Manager] utilizing [Nix].
 
-- Color Scheme: [Nord]
-- Wallpaper: [Published on Wikimedia]
-- Terminal: [Foot]
+- Color Scheme & Theming: [Nord] unified via [Stylix] (GTK 3/4, `dconf`, cursors, fonts, CLI tools)
+- Wallpaper: Glacier photo from [Unsplash] (fetched declaratively via Nix, with a darkened lockscreen variant)
+- Window Manager & Shell: [Niri] + [DankMaterialShell]
+- Terminal & Shell: [Foot] + [Fish] (with Tide prompt)
 - Editor: [Visual Studio Code]
-- Window Manager: [Niri]
+- Document Viewer: [Papers]
 - Spotify Client: [Spicetify]
 
 [Ubuntu]: https://ubuntu.com/
@@ -16,9 +17,14 @@ My personal dotfiles manging packages, scripts and configuration on [Ubuntu],
 [Home Manager]: https://github.com/nix-community/home-manager
 [Nix]: https://github.com/NixOS/nixpkgs
 [Foot]: https://codeberg.org/dnkl/foot
+[Fish]: https://fishshell.com/
 [Nord]: https://github.com/nordtheme/nord
+[Stylix]: https://github.com/nix-community/stylix
+[Unsplash]: https://unsplash.com/photos/id_Rjz1bsoI
 [Visual Studio Code]: https://github.com/microsoft/vscode
 [Niri]: https://github.com/niri-wm/niri
+[DankMaterialShell]: https://github.com/AvengeMedia/DankMaterialShell
+[Papers]: https://apps.gnome.org/Papers/
 [Spicetify]: https://spicetify.app/
 
 ## Screenshots
@@ -37,10 +43,11 @@ My personal dotfiles manging packages, scripts and configuration on [Ubuntu],
 
 
 ### Wallpaper
-Wallpaper [published on Wikimedia] see [direct link to wallpaper].
+The desktop wallpaper is fetched declaratively in `modules/gui/niri.nix` from
+[Unsplash] (also [published on Wikimedia]), and a darkened lockscreen variant
+for `swaylock` is generated automatically at build time with ImageMagick.
 
 [published on Wikimedia]: https://commons.wikimedia.org/wiki/File:Icy_glacier_slope_in_Kenai_Fjords_National_Park_%28Unsplash%29.jpg
-[direct link to wallpaper]: https://upload.wikimedia.org/wikipedia/commons/e/ef/Icy_glacier_slope_in_Kenai_Fjords_National_Park_%28Unsplash%29.jpg
 
 ## Installation & Management
 
@@ -83,6 +90,17 @@ nix run "nixpkgs#home-manager" -- switch --flake github:antonfriberg/dotfiles#pe
 
 That is it. If the system and user is matching any available setup it will
 install everything for you.
+
+#### Ubuntu 24.04 LTS Host Prerequisites
+
+Almost everything is managed via Nix, except a few system-level packages that
+integrate with host PAM, PolicyKit, or Red Hat IdM/SSSD:
+
+```sh
+sudo apt install --no-install-recommends polkit-kde-agent-1 swaylock
+# Optional (only on Red Hat IdM / SSSD-joined work machines):
+sudo apt install nscd
+```
 
 [Determinate Nix Installer]: https://determinate.systems/posts/determinate-nix-installer/
 
@@ -177,7 +195,7 @@ in terminal scrollback.
 
 - **Unable to start Nix applications due to errors such as `user: unknown userid 11789`**
 
-  This happened on work computers after they were omborded with Red Hat IdM. I found two possible
+  This happened on work computers after they were onboarded with Red Hat IdM. I found two possible
   solutions.
 
   1. Specify path to shared library for libnss for nix program
@@ -203,7 +221,7 @@ in terminal scrollback.
   echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
   ```
 
-  Or perminently by editing the file `/etc/sysctl.d/60-apparmor-namespace.conf`
+  Or permanently by editing the file `/etc/sysctl.d/60-apparmor-namespace.conf`
 
   ```conf
   # Workaround for Electron apps from nixpkgs
