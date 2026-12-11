@@ -31,11 +31,11 @@
     };
 
     github-copilot-app = prev.github-copilot-app.overrideAttrs (old: rec {
-      # Remove once nixpkgs ships >= 1.5.0.
-      version = "1.5.0";
+      # Remove once nixpkgs ships >= 1.7.0.
+      version = "1.7.0";
       src = final.fetchurl {
         url = "https://github.com/github/app/releases/download/v${version}/GitHub-Copilot-linux-x64.deb";
-        hash = "sha256-R0tVgDreodeyjbIM/iXsUVhULqIll5W0S0nTOL+NMsM=";
+        hash = "sha256-qrqr/ahMBlF0vl+M/f1r6Jr4pnaGjK1OV1CYndHCa+s=";
       };
       # libfoundry_local.so needs libonnxruntime.so.1, but only the unversioned
       # library is bundled.
