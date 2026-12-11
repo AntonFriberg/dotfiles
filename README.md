@@ -78,7 +78,7 @@ Install Nix package manager using the [Determinate Nix Installer]
 curl -L https://install.determinate.systems/nix | sh -s -- install
 ```
 
-Install Home-Manager and switch to this repo's configuration:
+Install [Home Manager] and switch to this repo's configuration:
 
 ```sh
 # Default (work laptop profile: antonfr)
