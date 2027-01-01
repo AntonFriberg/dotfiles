@@ -34,7 +34,6 @@ in {
 
   # Use host OpenSSH for GSSAPIKeyExchange support required at work, while
   # keeping Nix's up-to-date gitFull configured to invoke /usr/bin/ssh.
-  # https://github.com/nix-community/home-manager/issues/4763#issuecomment-1986996921
   programs.git = {
     settings.core.sshCommand = "/usr/bin/ssh";
     includes =
@@ -47,7 +46,6 @@ in {
         "https://github.com/axteams-one/**"
       ];
   };
-  programs.ssh.package = lib.mkForce pkgs.emptyDirectory;
 
   # Work Jira helper function and alias
   programs.fish = {
