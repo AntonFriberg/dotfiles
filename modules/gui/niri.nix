@@ -31,8 +31,8 @@ in {
   wayland.windowManager.niri = let
     # 1. Download the raw script
     niri-python-script = pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/heyoeyo/niri_tweaks/2756205fd3938e9a3dbea13dadb23ff3b8051f64/niri_tile_to_n.py";
-      sha256 = "1zrp33mdiimrz7xdmm59vaial165zh2dspk6cl8lw60x07hk6r7h"; # Find the hash by running: nix-prefetch-url <url>
+      url = "https://raw.githubusercontent.com/heyoeyo/niri_tweaks/33e59497b4ebb728e1697b825a92efa0384d905c/niri_tile_to_n.py";
+      hash = "sha256-Vxjp/diLQvhOyXESPb90Lg2svBYbXXDOpFNiYGbHKe4=";
     };
     # 2. Create a clean wrapper that runs it with Python
     niri-tile-to-n = pkgs.writeShellScriptBin "niri-tile-to-n" ''
