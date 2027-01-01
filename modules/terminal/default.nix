@@ -112,7 +112,7 @@
     ];
     config = {
       italic-text = "never";
-      # Show line numbers, Git modifications and file header (but no grid)
+      # Show line numbers, Git modifications, file header, and grid
       style = "numbers,changes,header,grid";
       # Add mouse scrolling support in less (does not work with older
       # versions of "less").
