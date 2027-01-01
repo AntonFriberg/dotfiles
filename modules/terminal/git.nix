@@ -7,7 +7,7 @@
         name = "Anton Frost";
         email = "anton.friberg@outlook.com";
       };
-      aliases = {
+      alias = {
         # List available aliases
         aliases = "!git config --get-regexp alias | sed -re 's/alias\\.(\\S*)\\s(.*)$/\\1 = \\2/g'";
         # Command shortcuts
