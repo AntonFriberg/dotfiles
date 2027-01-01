@@ -23,7 +23,7 @@ My personal dotfiles managing packages, scripts and configuration on [Ubuntu],
 [Unsplash]: https://unsplash.com/photos/id_Rjz1bsoI
 [Visual Studio Code]: https://github.com/microsoft/vscode
 [Niri]: https://github.com/niri-wm/niri
-[DankMaterialShell]: https://github.com/AvengeMedia/DankMaterialShell
+[DankMaterialShell]: https://github.com/duxlabs-dev/dux-shell
 [Papers]: https://apps.gnome.org/Papers/
 [Spicetify]: https://spicetify.app/
 
