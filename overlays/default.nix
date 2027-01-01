@@ -31,11 +31,11 @@
     };
 
     github-copilot-app = prev.github-copilot-app.overrideAttrs (old: rec {
-      # Remove once nixpkgs ships >= 1.7.0.
-      version = "1.7.0";
+      # Remove once nixpkgs ships >= 1.8.0.
+      version = "1.8.0";
       src = final.fetchurl {
         url = "https://github.com/github/app/releases/download/v${version}/GitHub-Copilot-linux-x64.deb";
-        hash = "sha256-qrqr/ahMBlF0vl+M/f1r6Jr4pnaGjK1OV1CYndHCa+s=";
+        hash = "sha256-DgcwzXqHpsZcvHSJIl/PzMG2GbF9W3/b7+qjDJrVD24=";
       };
       # libfoundry_local.so needs libonnxruntime.so.1, but only the unversioned
       # library is bundled.
@@ -44,11 +44,6 @@
         + ''
           ln -s libonnxruntime.so "$out/lib/GitHub Copilot/libonnxruntime.so.1"
         '';
-      # patchelf 0.15 corrupts the ~560 MB main executable's relocations
-      # (ld.so: elf_machine_rela_relative assertion); newer patchelf works.
-      nativeBuildInputs = [final.patchelfUnstable] ++ (old.nativeBuildInputs or []);
-      # libgithub_app_linux_pulse_plugin.so links against libpulse and libpulse-simple.
-      buildInputs = (old.buildInputs or []) ++ [final.libpulseaudio];
       # Nix alsa-lib honors the host's `pcm.!default { type pipewire }` but
       # cannot find the host plugin, so cpal opens the raw hw device and
       # blocks PipeWire ("Device or resource busy"). Use Nix's plugin.
