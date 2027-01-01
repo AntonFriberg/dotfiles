@@ -4,22 +4,20 @@
     enableDefaultConfig = false;
     settings = {
       "*" = {
-        addKeysToAgent = "yes";
-        compression = false;
-        controlMaster = "auto";
-        controlPath = "~/.ssh/master-%r@%n:%p";
-        controlPersist = "10m";
-        forwardAgent = false;
-        hashKnownHosts = false;
-        serverAliveCountMax = 3;
-        serverAliveInterval = 25;
-        setEnv = ["TERM=xterm-256color"];
-        userKnownHostsFile = "~/.ssh/known_hosts";
+        AddKeysToAgent = "yes";
+        Compression = false;
+        ControlMaster = "auto";
+        ControlPath = "~/.ssh/master-%r@%n:%p";
+        ControlPersist = "10m";
+        ForwardAgent = false;
+        ForwardX11 = false;
+        HashKnownHosts = false;
+        ServerAliveCountMax = 3;
+        ServerAliveInterval = 25;
+        SetEnv.TERM = "xterm-256color";
+        UserKnownHostsFile = "~/.ssh/known_hosts";
       };
     };
-    extraConfig = ''
-      ForwardX11 no
-    '';
     includes = [
       "config.d/*"
     ];
