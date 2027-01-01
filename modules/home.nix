@@ -88,9 +88,6 @@
     gpu.enable = true; # GPU driver integration for non-NixOS systems
   };
 
-  # Automatically (re)start/stop and changed services when activating home-manager configuration
-  systemd.user.startServices = true;
-
   xdg.configFile."environment.d/envvars.conf".text = ''
     PATH="$HOME/.nix-profile/bin:$PATH"
   '';
