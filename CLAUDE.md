@@ -33,7 +33,7 @@ when module wiring, packages, or activation behavior changes.
 
 ## Architecture
 
-**Flake structure** (`flake.nix`): Exports `homeConfigurations."antonfr"` (work default) and `homeConfigurations."personal"` for `x86_64-linux` via a shared `mkHome` helper, plus `formatter` (`alejandra`) and `checks` (`formatting`, `home-activation-work`, `home-activation-personal`). Inputs include nixpkgs (unstable), home-manager, niri, nix-index-database, firefox-addons, dank-material-shell, spicetify-nix, sops-nix, and stylix.
+**Flake structure** (`flake.nix`): Exports `homeConfigurations."antonfr"` (work default) and `homeConfigurations."personal"` for `x86_64-linux` via a shared `mkHome` helper, plus `formatter` (`alejandra`) and `checks` (`formatting`, `home-activation-work`, `home-activation-personal`). Inputs include nixpkgs (unstable), home-manager, nix-index-database, firefox-addons, dank-material-shell, spicetify-nix, sops-nix, and stylix.
 
 **Host profiles** (`hosts/`):
 - `work.nix` — Work laptop profile (`antonfr`): imports `modules/work` and sets HiDPI `eDP-1` scaling

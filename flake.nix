@@ -7,11 +7,6 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    niri = {
-      url = "github:sodiboo/niri-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs-stable.follows = "nixpkgs";
-    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -43,7 +38,6 @@
     self,
     firefox-addons,
     home-manager,
-    niri,
     nix-index-database,
     nixpkgs,
     dms,
@@ -76,9 +70,7 @@
         modules =
           [
             nix-index-database.homeModules.nix-index
-            niri.homeModules.niri
             dms.homeModules.dank-material-shell
-            dms.homeModules.niri
             spicetify.homeManagerModules.spicetify
             sops-nix.homeManagerModules.sops
             stylix.homeModules.stylix

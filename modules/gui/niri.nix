@@ -21,20 +21,14 @@ in {
   home.packages = lib.mkMerge [
     (with pkgs; [
       playerctl
-      xwayland-satellite
     ])
   ];
 
   programs.dank-material-shell = {
     enable = true;
-    niri = {
-      enableKeybinds = true; # Sets static preset keybinds
-      enableSpawn = true; # Auto-start DMS with niri, if enabled
-      includes.enable = false;
-    };
   };
 
-  programs.niri = let
+  wayland.windowManager.niri = let
     # 1. Download the raw script
     niri-python-script = pkgs.fetchurl {
       url = "https://raw.githubusercontent.com/heyoeyo/niri_tweaks/2756205fd3938e9a3dbea13dadb23ff3b8051f64/niri_tile_to_n.py";
@@ -44,13 +38,13 @@ in {
     niri-tile-to-n = pkgs.writeShellScriptBin "niri-tile-to-n" ''
       exec ${pkgs.python3}/bin/python3 ${niri-python-script} "$@"
     '';
+    dmsIpc = args: ["dms" "ipc"] ++ args;
   in {
     enable = true;
-    package = pkgs.niri;
     settings = {
       cursor = {
-        theme = config.stylix.cursor.name;
-        size = config.stylix.cursor.size;
+        xcursor-theme = config.stylix.cursor.name;
+        xcursor-size = config.stylix.cursor.size;
       };
 
       environment = {
@@ -71,21 +65,65 @@ in {
       input = {
         keyboard.xkb.layout = "us,se";
         touchpad = {
-          tap = true;
-          dwt = true;
-          natural-scroll = true;
+          tap = {};
+          dwt = {};
+          natural-scroll = {};
         };
       };
 
-      spawn-at-startup = [
-        {argv = ["dbus-update-activation-environment" "--systemd" "--all"];}
+      screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
+      prefer-no-csd = {}; # Fix for spotify ugly blue border on wayland
+
+      layout = {
+        gaps = 8; # Space between windows
+
+        default-column-width.proportion = 1. / 2.;
+
+        preset-column-widths._children = [
+          {proportion = 2. / 3.;}
+          {proportion = 1. / 3.;}
+          {proportion = 1. / 2.;}
+        ];
+
+        preset-window-heights._children = [
+          {proportion = 1. / 3.;}
+          {proportion = 1. / 2.;}
+          {proportion = 2. / 3.;}
+        ];
+
+        focus-ring = {
+          width = 4;
+          active-color = "#81a1c1";
+          inactive-color = "#5e81ac";
+        };
+
+        tab-indicator = {
+          position = "top";
+          place-within-column = {};
+          width = 8;
+          gap = 8;
+          gaps-between-tabs = 6;
+          corner-radius = 12;
+          length._props.total-proportion = 1.0;
+          hide-when-single-tab = {};
+          active-color = "#88c0d0";
+          inactive-color = "#3b4252";
+        };
+      };
+
+      hotkey-overlay.skip-at-startup = {};
+
+      _children = [
+        # Auto-start DMS with niri
+        {spawn-at-startup = ["dms" "run"];}
+        {spawn-at-startup = ["dbus-update-activation-environment" "--systemd" "--all"];}
         # Needs `sudo apt install --no-install-recommends polkit-kde-agent-1`
-        {argv = ["/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1"];}
+        {spawn-at-startup = ["/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1"];}
         # Set background
-        {argv = ["${pkgs.swaybg}/bin/swaybg" "-m" "fill" "--image" "${wallpaper}"];}
+        {spawn-at-startup = ["${pkgs.swaybg}/bin/swaybg" "-m" "fill" "--image" "${wallpaper}"];}
         # Needs `sudo apt install swaylock` for PAM authentication on Ubuntu
         {
-          argv = [
+          spawn-at-startup = [
             "${pkgs.swayidle}/bin/swayidle" # Handles locking of screen if idle
             "-w"
             "timeout"
@@ -99,247 +137,260 @@ in {
           ];
         }
         # Do not start scrolling until screen is full
-        {argv = ["${niri-tile-to-n}/bin/niri-tile-to-n" "2"];} # Change "2" to your preferred number of tiles
-      ];
+        {spawn-at-startup = ["${niri-tile-to-n}/bin/niri-tile-to-n" "2"];} # Change "2" to your preferred number of tiles
 
-      prefer-no-csd = true; # Fix for spotify ugly blue border on wayland
-
-      layout = {
-        gaps = 8; # Space between windows
-
-        default-column-width.proportion = 1. / 2.;
-
-        preset-column-widths = [
-          {proportion = 2. / 3.;}
-          {proportion = 1. / 3.;}
-          {proportion = 1. / 2.;}
-        ];
-
-        preset-window-heights = [
-          {proportion = 1. / 3.;}
-          {proportion = 1. / 2.;}
-          {proportion = 2. / 3.;}
-        ];
-
-        focus-ring = {
-          enable = true;
-          width = 4;
-          active.color = "#81a1c1";
-          inactive.color = "#5e81ac";
-        };
-
-        tab-indicator = {
-          enable = true;
-          position = "top";
-          place-within-column = true;
-          width = 8;
-          gap = 8;
-          gaps-between-tabs = 6;
-          corner-radius = 12;
-          length.total-proportion = 1.0;
-          hide-when-single-tab = true;
-          active.color = "#88c0d0";
-          inactive.color = "#3b4252";
-        };
-      };
-
-      layer-rules = [
         {
-          matches = [{namespace = "^wallpaper$";}];
-          place-within-backdrop = true;
-        }
-      ];
-
-      window-rules = [
-        {
-          geometry-corner-radius = {
-            bottom-left = 12.;
-            bottom-right = 12.;
-            top-left = 12.;
-            top-right = 12.;
+          layer-rule = {
+            match._props.namespace = "^wallpaper$";
+            place-within-backdrop = true;
           };
-          clip-to-geometry = true;
+        }
+
+        {
+          window-rule = {
+            geometry-corner-radius = 12;
+            clip-to-geometry = true;
+          };
         }
         {
-          matches = [{app-id = "org.kde.polkit-kde-authentication-agent-1";}];
-          open-floating = true;
+          window-rule = {
+            match._props.app-id = "org.kde.polkit-kde-authentication-agent-1";
+            open-floating = true;
+          };
         }
         {
-          matches = [
-            {
+          window-rule = {
+            match._props = {
               app-id = "firefox";
               title = "^Picture-in-Picture$";
-            }
-          ];
-          open-floating = true;
-          default-column-width.fixed = 400;
-          default-window-height.fixed = 225;
+            };
+            open-floating = true;
+            default-column-width.fixed = 400;
+            default-window-height.fixed = 225;
+          };
         }
         # For screencasting
         {
-          matches = [{is-window-cast-target = true;}];
-          focus-ring = {
-            active.color = "#bf616a";
-            inactive.color = "#bb4551";
-          };
-          tab-indicator = {
-            active.color = "#bf616a";
-            inactive.color = "#bb4551";
+          window-rule = {
+            match._props.is-window-cast-target = true;
+            focus-ring = {
+              active-color = "#bf616a";
+              inactive-color = "#bb4551";
+            };
+            tab-indicator = {
+              active-color = "#bf616a";
+              inactive-color = "#bb4551";
+            };
           };
         }
       ];
 
-      hotkey-overlay = {
-        skip-at-startup = true;
-      };
-
       binds = {
         # Show list of important hotkeys
-        "Mod+Shift+Slash".action.show-hotkey-overlay = [];
+        "Mod+Shift+Slash".show-hotkey-overlay = {};
 
         # Terminals & Apps
-        "Mod+Return".action.spawn = "foot";
-        "Mod+D".action.spawn = "fuzzel";
+        "Mod+Return".spawn = "foot";
+        "Mod+D".spawn = "fuzzel";
+
+        # DMS shell controls
+        "Mod+Space" = {
+          _props.hotkey-overlay-title = "Toggle Application Launcher";
+          spawn = dmsIpc ["spotlight" "toggle"];
+        };
+        "Mod+N" = {
+          _props.hotkey-overlay-title = "Toggle Notification Center";
+          spawn = dmsIpc ["notifications" "toggle"];
+        };
+        "Mod+Comma" = {
+          _props.hotkey-overlay-title = "Toggle Settings";
+          spawn = dmsIpc ["settings" "toggle"];
+        };
+        "Mod+P" = {
+          _props.hotkey-overlay-title = "Toggle Notepad";
+          spawn = dmsIpc ["notepad" "toggle"];
+        };
+        "Super+Alt+L" = {
+          _props.hotkey-overlay-title = "Toggle Lock Screen";
+          spawn = dmsIpc ["lock" "lock"];
+        };
+        "Mod+X" = {
+          _props.hotkey-overlay-title = "Toggle Power Menu";
+          spawn = dmsIpc ["powermenu" "toggle"];
+        };
+        "Mod+Alt+N" = {
+          _props = {
+            allow-when-locked = true;
+            hotkey-overlay-title = "Toggle Night Mode";
+          };
+          spawn = dmsIpc ["night" "toggle"];
+        };
+        "Mod+V" = {
+          _props.hotkey-overlay-title = "Toggle Clipboard Manager";
+          spawn = dmsIpc ["clipboard" "toggle"];
+        };
+        "Mod+S" = {
+          _props.hotkey-overlay-title = "Toggle Scratchpad";
+          spawn = dmsIpc ["scratchpad" "toggle" ""];
+        };
+        "Mod+Shift+S" = {
+          _props.hotkey-overlay-title = "Move Window to Scratchpad";
+          spawn = dmsIpc ["scratchpad" "move" ""];
+        };
+        "Mod+Ctrl+S" = {
+          _props.hotkey-overlay-title = "Restore Window from Scratchpad";
+          spawn = dmsIpc ["scratchpad" "restore"];
+        };
+        "Mod+M" = {
+          _props.hotkey-overlay-title = "Toggle Process List";
+          spawn = dmsIpc ["processlist" "toggle"];
+        };
 
         # Screenshot (requires grim/slurp)
-        "Print".action.screenshot = [];
-        "Mod+Print".action.screenshot-screen = [];
-        "Mod+Shift+Print".action.screenshot-window = [];
+        "Print".screenshot = {};
+        "Mod+Print".screenshot-screen = {};
+        "Mod+Shift+Print".screenshot-window = {};
 
         # Lock screen
         "Mod+L" = {
-          allow-when-locked = true;
-          action.spawn = "swaylock";
+          _props.allow-when-locked = true;
+          spawn = "swaylock";
         };
 
         # Keyboard layout
-        "Alt+Space".action.switch-layout = "next";
+        "Alt+Space".switch-layout = "next";
 
-        # Volume control
+        # Volume control (DMS)
         "XF86AudioRaiseVolume" = {
-          allow-when-locked = true;
-          # action.spawn = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0";
+          _props.allow-when-locked = true;
+          spawn = dmsIpc ["audio" "increment" "3"];
         };
         "XF86AudioLowerVolume" = {
-          allow-when-locked = true;
-          # action.spawn = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-";
+          _props.allow-when-locked = true;
+          spawn = dmsIpc ["audio" "decrement" "3"];
         };
         "XF86AudioMute" = {
-          allow-when-locked = true;
-          # action.spawn = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+          _props.allow-when-locked = true;
+          spawn = dmsIpc ["audio" "mute"];
         };
         "XF86AudioMicMute" = {
-          allow-when-locked = true;
-          # action.spawn = "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+          _props.allow-when-locked = true;
+          spawn = dmsIpc ["audio" "micmute"];
         };
 
-        # Example media keys mapping using playerctl.
-        # This will work with any MPRIS-enabled media player.
+        # Media keys mapping using playerctl (MPRIS)
         "XF86AudioPlay" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "play-pause"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "play-pause"];
         };
         "XF86AudioStop" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "stop"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "stop"];
         };
         "XF86AudioPrev" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "previous"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "previous"];
         };
         "XF86AudioNext" = {
-          allow-when-locked = true;
-          action.spawn = ["${pkgs.playerctl}/bin/playerctl" "next"];
+          _props.allow-when-locked = true;
+          spawn = ["${pkgs.playerctl}/bin/playerctl" "next"];
         };
 
-        # Example brightness key mappings for brightnessctl.
+        # Brightness & touchpad controls (DMS)
         "XF86MonBrightnessUp" = {
-          allow-when-locked = true;
-          # action.spawn = "brightnessctl" "--class=backlight" "set" "+10%";
+          _props.allow-when-locked = true;
+          spawn = dmsIpc ["brightness" "increment" "5" ""];
         };
         "XF86MonBrightnessDown" = {
-          allow-when-locked = true;
-          # action.spawn = "brightnessctl" "--class=backlight" "set" "10%-";
+          _props.allow-when-locked = true;
+          spawn = dmsIpc ["brightness" "decrement" "5" ""];
+        };
+        "XF86TouchpadToggle" = {
+          _props = {
+            allow-when-locked = true;
+            repeat = false;
+          };
+          spawn = ["niri" "msg" "action" "toggle-touchpad"];
         };
 
         # Layout adjustments
-        "Mod+R".action.switch-preset-column-width = [];
-        "Mod+Shift+R".action.switch-preset-window-height = [];
-        "Mod+Shift+Ctrl+R".action.reset-window-height = [];
-        "Mod+F".action.maximize-column = [];
-        "Mod+Shift+F".action.fullscreen-window = [];
-        "Mod+Ctrl+F".action.expand-column-to-available-width = [];
-        "Mod+E".action.maximize-window-to-edges = [];
-        "Mod+C".action.center-column = [];
-        "Mod+Shift+C".action.center-visible-columns = [];
-        "Mod+Z".action.toggle-window-floating = [];
-        "Mod+Shift+Z".action.switch-focus-between-floating-and-tiling = [];
-        "Mod+W".action.toggle-column-tabbed-display = [];
-        "Mod+Minus".action.set-column-width = ["-10%"];
-        "Mod+Equal".action.set-column-width = ["+10%"];
-        "Mod+Shift+Minus".action.set-window-height = ["-10%"];
-        "Mod+Shift+Equal".action.set-window-height = ["+10%"];
+        "Mod+R".switch-preset-column-width = {};
+        "Mod+Shift+R".switch-preset-window-height = {};
+        "Mod+Shift+Ctrl+R".reset-window-height = {};
+        "Mod+F".maximize-column = {};
+        "Mod+Shift+F".fullscreen-window = {};
+        "Mod+Ctrl+F".expand-column-to-available-width = {};
+        "Mod+E".maximize-window-to-edges = {};
+        "Mod+C".center-column = {};
+        "Mod+Shift+C".center-visible-columns = {};
+        "Mod+Z".toggle-window-floating = {};
+        "Mod+Shift+Z".switch-focus-between-floating-and-tiling = {};
+        "Mod+W".toggle-column-tabbed-display = {};
+        "Mod+Minus".set-column-width = "-10%";
+        "Mod+Equal".set-column-width = "+10%";
+        "Mod+Shift+Minus".set-window-height = "-10%";
+        "Mod+Shift+Equal".set-window-height = "+10%";
 
         # Window Management
-        "Mod+O".action.toggle-overview = [];
-        "Mod+Shift+Q".action.close-window = [];
-        "Mod+Left".action.focus-column-left = [];
-        "Mod+Right".action.focus-column-right = [];
-        "Mod+Down".action.focus-window-down = [];
-        "Mod+Up".action.focus-window-up = [];
-        "Mod+Home".action.focus-column-first = [];
-        "Mod+End".action.focus-column-last = [];
-        "Mod+Ctrl+Left".action.focus-monitor-left = [];
-        "Mod+Ctrl+Right".action.focus-monitor-right = [];
-        "Mod+Ctrl+Down".action.focus-monitor-down = [];
-        "Mod+Ctrl+Up".action.focus-monitor-up = [];
-        "Mod+Page_Down".action.focus-workspace-down = [];
-        "Mod+Page_Up".action.focus-workspace-up = [];
+        "Mod+O".toggle-overview = {};
+        "Mod+Shift+Q".close-window = {};
+        "Mod+Left".focus-column-left = {};
+        "Mod+Right".focus-column-right = {};
+        "Mod+Down".focus-window-down = {};
+        "Mod+Up".focus-window-up = {};
+        "Mod+Home".focus-column-first = {};
+        "Mod+End".focus-column-last = {};
+        "Mod+Ctrl+Left".focus-monitor-left = {};
+        "Mod+Ctrl+Right".focus-monitor-right = {};
+        "Mod+Ctrl+Down".focus-monitor-down = {};
+        "Mod+Ctrl+Up".focus-monitor-up = {};
+        "Mod+Page_Down".focus-workspace-down = {};
+        "Mod+Page_Up".focus-workspace-up = {};
 
         # Move windows
-        "Mod+Shift+Left".action.move-column-left = [];
-        "Mod+Shift+Right".action.move-column-right = [];
-        "Mod+Shift+Down".action.move-window-down = [];
-        "Mod+Shift+Up".action.move-window-up = [];
-        "Mod+Shift+Home".action.move-column-to-first = [];
-        "Mod+Shift+End".action.move-column-to-last = [];
-        "Mod+Shift+Ctrl+Left".action.move-column-to-monitor-left = [];
-        "Mod+Shift+Ctrl+Right".action.move-column-to-monitor-right = [];
-        "Mod+Shift+Ctrl+Down".action.move-column-to-monitor-down = [];
-        "Mod+Shift+Ctrl+Up".action.move-column-to-monitor-up = [];
-        "Mod+Shift+Page_Down".action.move-column-to-workspace-down = [];
-        "Mod+Shift+Page_Up".action.move-column-to-workspace-up = [];
-        "Mod+BracketLeft".action.consume-or-expel-window-left = [];
-        "Mod+BracketRight".action.consume-or-expel-window-right = [];
+        "Mod+Shift+Left".move-column-left = {};
+        "Mod+Shift+Right".move-column-right = {};
+        "Mod+Shift+Down".move-window-down = {};
+        "Mod+Shift+Up".move-window-up = {};
+        "Mod+Shift+Home".move-column-to-first = {};
+        "Mod+Shift+End".move-column-to-last = {};
+        "Mod+Shift+Ctrl+Left".move-column-to-monitor-left = {};
+        "Mod+Shift+Ctrl+Right".move-column-to-monitor-right = {};
+        "Mod+Shift+Ctrl+Down".move-column-to-monitor-down = {};
+        "Mod+Shift+Ctrl+Up".move-column-to-monitor-up = {};
+        "Mod+Shift+Page_Down".move-column-to-workspace-down = {};
+        "Mod+Shift+Page_Up".move-column-to-workspace-up = {};
+        "Mod+BracketLeft".consume-or-expel-window-left = {};
+        "Mod+BracketRight".consume-or-expel-window-right = {};
 
         # Workspaces
-        "Mod+1".action.focus-workspace = 1;
-        "Mod+2".action.focus-workspace = 2;
-        "Mod+3".action.focus-workspace = 3;
-        "Mod+4".action.focus-workspace = 4;
-        "Mod+5".action.focus-workspace = 5;
-        "Mod+6".action.focus-workspace = 6;
-        "Mod+7".action.focus-workspace = 7;
-        "Mod+8".action.focus-workspace = 8;
-        "Mod+9".action.focus-workspace = 9;
-        "Mod+0".action.focus-workspace = 10;
+        "Mod+1".focus-workspace = 1;
+        "Mod+2".focus-workspace = 2;
+        "Mod+3".focus-workspace = 3;
+        "Mod+4".focus-workspace = 4;
+        "Mod+5".focus-workspace = 5;
+        "Mod+6".focus-workspace = 6;
+        "Mod+7".focus-workspace = 7;
+        "Mod+8".focus-workspace = 8;
+        "Mod+9".focus-workspace = 9;
+        "Mod+0".focus-workspace = 10;
 
-        "Mod+Shift+1".action.move-column-to-workspace = 1;
-        "Mod+Shift+2".action.move-column-to-workspace = 2;
-        "Mod+Shift+3".action.move-column-to-workspace = 3;
-        "Mod+Shift+4".action.move-column-to-workspace = 4;
-        "Mod+Shift+5".action.move-column-to-workspace = 5;
-        "Mod+Shift+6".action.move-column-to-workspace = 6;
-        "Mod+Shift+7".action.move-column-to-workspace = 7;
-        "Mod+Shift+8".action.move-column-to-workspace = 8;
-        "Mod+Shift+9".action.move-column-to-workspace = 9;
-        "Mod+Shift+0".action.move-column-to-workspace = 10;
+        "Mod+Shift+1".move-column-to-workspace = 1;
+        "Mod+Shift+2".move-column-to-workspace = 2;
+        "Mod+Shift+3".move-column-to-workspace = 3;
+        "Mod+Shift+4".move-column-to-workspace = 4;
+        "Mod+Shift+5".move-column-to-workspace = 5;
+        "Mod+Shift+6".move-column-to-workspace = 6;
+        "Mod+Shift+7".move-column-to-workspace = 7;
+        "Mod+Shift+8".move-column-to-workspace = 8;
+        "Mod+Shift+9".move-column-to-workspace = 9;
+        "Mod+Shift+0".move-column-to-workspace = 10;
 
         # System
-        "Ctrl+Alt+Delete".action.quit = [];
+        "Ctrl+Alt+Delete".quit = {};
 
         # Toggle applications such as KVM from taking over keybinds
-        "Mod+Escape".action.toggle-keyboard-shortcuts-inhibit = [];
+        "Mod+Escape".toggle-keyboard-shortcuts-inhibit = {};
       };
     };
   };
@@ -378,9 +429,9 @@ in {
         "org.freedesktop.impl.portal.Settings" = ["gnome" "gtk"];
       };
     };
+    # xdg-desktop-portal-gnome is added automatically by wayland.windowManager.niri
     extraPortals = [
       pkgs.xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-gnome
     ];
   };
 
