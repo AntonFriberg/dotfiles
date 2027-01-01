@@ -28,12 +28,7 @@
       }
       {
         name = "bang-bang";
-        src = pkgs.fetchFromGitHub {
-          owner = "oh-my-fish";
-          repo = "plugin-bang-bang";
-          rev = "816c66df34e1cb94a476fa6418d46206ef84e8d3";
-          sha256 = "0dx4z0mmrwfkg8qh1yis75vwf69ng51m3icsiiw7k2cwc02mg76z";
-        };
+        src = pkgs.fishPlugins.bang-bang.src;
       }
     ];
     functions = {
