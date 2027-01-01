@@ -49,8 +49,8 @@
     skills = {
       # Cut most AI tells from any writing
       unslop = pkgs.fetchurl {
-        url = https://raw.githubusercontent.com/cursor/plugins/73f8be4873ea4ba2b7378243a036d3360c69e04d/pstack/skills/unslop/SKILL.md;
-        hash = "sha256-J4mrgEd7fjgikuTXrMoQV3hN8ZcT//t0Yi/w+DsvNzM=";
+        url = "https://raw.githubusercontent.com/cursor/plugins/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7/pstack/skills/unslop/SKILL.md";
+        hash = "sha256-K4I/0GngMcFCAYC+jg1PXi/SW/LEKASeXINcWaSJteA=";
       };
     };
 
