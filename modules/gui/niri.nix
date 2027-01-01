@@ -194,7 +194,7 @@ in {
         "Mod+D".spawn = "fuzzel";
 
         # DMS shell controls
-        "Mod+Space" = {
+        "Alt+Space" = {
           _props.hotkey-overlay-title = "Toggle Application Launcher";
           spawn = dmsIpc ["spotlight" "toggle"];
         };
@@ -258,7 +258,7 @@ in {
         };
 
         # Keyboard layout
-        "Alt+Space".switch-layout = "next";
+        "Mod+Space".switch-layout = "next";
 
         # Volume control (DMS)
         "XF86AudioRaiseVolume" = {
